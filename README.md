@@ -3,13 +3,12 @@
 **DeathAdderV2WiredFirmwareTools 炼狱蝰蛇 V2 有线版固件解放工具箱**  
 **DeathAdderV2WiredFirmwareTools — Razer DeathAdder V2 Wired Firmware Unlock Toolkit**
 
-<!-- BILINGUAL_GUIDE_LINK -->
 > **完整中英使用说明与功能详解（含开/关对比 + 专业术语 + 大白话）**: 请阅读 [USAGE_AND_FEATURES_ZH_EN.md](./USAGE_AND_FEATURES_ZH_EN.md)  
 > **Full Bilingual Usage & Feature Guide (ON/OFF + Technical + Plain Language)**: See [USAGE_AND_FEATURES_ZH_EN.md](./USAGE_AND_FEATURES_ZH_EN.md) | 中文技术说明见 [README.zh-CN.md](./README.zh-CN.md)
 
 ## 硬件与固件信息 / Hardware & Firmware Info
 
-- **Model / 型号**: Razer DeathAdder V2 Wired（炼狱蝰蛇 V2 有线版，USB 0x0084） (Razer DeathAdder V2 Wired (USB 0x0084))
+- **Model / 型号**: Razer DeathAdder V2 Wired（炼狱蝰蛇 V2 有线版，USB 0x0084）
 - **Sensor / 传感器**: PAW3399 (Focus+ 20K, Cortex-M0)
 - **Stock Base / 官方基线**: v1.04.01_r1
 - **Companion Driver / 配套驱动**: https://github.com/qimosakuyu/RazerConfig
