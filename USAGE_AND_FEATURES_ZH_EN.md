@@ -27,8 +27,8 @@
 ### 2.3 硬件移动同步 / Motion Sync（`0D:48` bit0，开 / 关）
 - **开了有什么用（ON）**: 传感器每次采样都对齐 USB/无线轮询节拍，慢速跟枪与横向拉枪轨迹极其平滑均匀，消除采样与回报错位引起的微抖。
 - **关了有什么用（OFF）**: 传感器按自由频率出数，主机来查直接拿最新值，理论极限延迟少约半个轮询周期。
-- **大白话体感（1000Hz 实话实说）**: 本机最高回报率为 **1000Hz**（每 1ms 汇报一次），所以开 Motion Sync 理论会增加不超过 **0.5ms** 的确定性相位等待延迟（不是 8K 鼠标那种 0.06ms）。打慢速精细跟枪（如 Apex/OW）推荐开，追求极限低延迟或打 CS/瓦习惯老原生手感的玩家建议关。
-- **English**: Locks PAW3399 SPI sampling to the 1000Hz polling clock (`0D:48` bit0). Smooths tracking jitter at the cost of up to ~0.5ms deterministic phase latency (since this mouse tops out at 1000Hz).
+- **大白话体感（1000Hz 实话实说）**: 本机最高回报率为 **1000Hz**（每 1ms 汇报一次），所以开 Motion Sync 理论平均增加约 **0.5ms** 延迟（最坏不超过 1 个周期即 **1.0ms**，区别于 8K 鼠标的平均约 0.06ms / 最坏 0.125ms）。打慢速精细跟枪（如 Apex/OW）推荐开，追求极限低延迟或打 CS/瓦习惯老原生手感的玩家建议关。
+- **English**: Locks PAW3399 SPI sampling to the 1000Hz polling clock (`0D:48` bit0). Smooths tracking jitter at the cost of ~0.5ms average (up to ~1.0ms worst-case) phase latency (since this mouse tops out at 1000Hz).
 
 ### 2.4 禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7，开 / 关）
 - **开了有什么用（ON）**: 置位 PAW3399 寄存器 `00:40` bit7，阻止传感器从 Run 态切入 Rest1/Rest2/Rest3 低功耗降频态，架枪静止几秒后瞬间拉枪零唤醒延迟。
