@@ -1,0 +1,16 @@
+{
+  "model": "DeathAdder V2 有线版 (0084) 固件解放工具",
+  "sensor": "PAW3399 (Focus+ 20K, Cortex-M0)",
+  "base_firmware": "v1.04.01_r1",
+  "physical_confirmation": false,
+  "artifacts": {
+    "DeathAdderV2Wired_0084_Unlock_v1.99.00.exe": {
+      "bytes": 22316229,
+      "sha256": "c6a8a5c9d2ba61771d63e2510802036122e120490d1453bc6688a483c327f6a3"
+    },
+    "DeathAdderV2Wired_0084_Rollback_v1.04.01.exe": {
+      "bytes": 22316007,
+      "sha256": "0355ab46157cafb62c217f8400415636496d4c7aa3708d6b0977e719b0b7efa0"
+    }
+  }
+}
