@@ -33,6 +33,9 @@ from test_dav2wired_dispatch import (
 UPGRADE_GATE_VER = "1.99.00"
 ROLLBACK_GATE_VER = "9.99.99"
 STOCK_VER = "1.04.01"
+INTERNAL_VER_VA = 0x2000E824       # read by 00:81 / 00:87
+INTERNAL_VER_STOCK = bytes([1, 4, 1])
+INTERNAL_VER_PATCHED = bytes([1, 99, 0])  # v1.99.00 matches UPGRADE_GATE_VER
 OFFICIAL_FILENAME = "DeathAdder V2_FirmwareUpdater_v1.04.01_r1.exe"
 
 
@@ -184,7 +187,10 @@ def main() -> None:
     _dispatch.OFFICIAL_EXE = official_exe
 
     stock = load_stock_image()
-    patched = build_patched_image(stock)
+    mut = bytearray(build_patched_image(stock))
+    assert mut[INTERNAL_VER_VA - BASE : INTERNAL_VER_VA - BASE + 3] == INTERNAL_VER_STOCK
+    mut[INTERNAL_VER_VA - BASE : INTERNAL_VER_VA - BASE + 3] = INTERNAL_VER_PATCHED
+    patched = bytes(mut)
     unlock_out = out_dir / "DeathAdderV2Wired_0084_Unlock_v1.99.00.exe"
     rollback_out = out_dir / "DeathAdderV2Wired_0084_Rollback_v1.04.01.exe"
     r_unlock = build_sfx(official_exe, unlock_out, patched, UPGRADE_GATE_VER)
