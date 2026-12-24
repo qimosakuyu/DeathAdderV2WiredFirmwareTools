@@ -19,14 +19,20 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from sfx_utils import calc_pe_checksum, parse_dotnet_resources, resolve_out_dir, resolve_stock_exe
+from sfx_utils import (
+    ZIP_LEN_OFFSET,
+    ZIP_START_OFFSET,
+    calc_pe_checksum,
+    parse_dotnet_resources,
+    resolve_out_dir,
+    resolve_stock_exe,
+)
 import test_dav2wired_dispatch as _dispatch
 from test_dav2wired_dispatch import (
     BASE,
     SIZE,
-    ZIP_LEN_OFFSET,
-    ZIP_START_OFFSET,
     build_patched_image,
+    decode_ihex_devfw,
     load_stock_image,
 )
 
@@ -37,31 +43,7 @@ INTERNAL_VER_VA = 0x2000E824       # read by 00:81 / 00:87
 INTERNAL_VER_STOCK = bytes([1, 4, 1])
 INTERNAL_VER_PATCHED = bytes([1, 99, 0])  # v1.99.00 matches UPGRADE_GATE_VER
 OFFICIAL_FILENAME = "DeathAdder V2_FirmwareUpdater_v1.04.01_r1.exe"
-
-
-def decode_ihex_devfw(entries: dict) -> bytes:
-    items = sorted(
-        (int(k[9:]), entries[k]["val"])
-        for k in entries
-        if k.startswith("DevFWLine") and k[9:].isdigit()
-    )
-    mem, upper = {}, 0
-    for _, line in items:
-        b = bytes.fromhex(line.strip()[1:])
-        cnt, addr, rt = b[0], (b[1] << 8) | b[2], b[3]
-        if rt == 0:
-            for i in range(cnt):
-                mem[upper + addr + i] = b[4 + i]
-        elif rt == 4:
-            upper = ((b[4] << 8) | b[5]) << 16
-        elif rt == 2:
-            upper = ((b[4] << 8) | b[5]) << 4
-    lo, hi = min(mem), max(mem) + 1
-    assert lo == BASE and (hi - lo) == SIZE
-    buf = bytearray(b"\xff" * SIZE)
-    for k, v in mem.items():
-        buf[k - lo] = v
-    return bytes(buf)
+EXPECTED_OFFICIAL_EXE_SHA256 = "75243987c6b31ebd9b97d24899271e4e1e2cfdc0730d3f2e176f978a2b9af595"
 
 
 def format_ihex_record(addr: int, kind: int, payload: bytes) -> str:
@@ -183,6 +165,8 @@ def main() -> None:
     ap.add_argument("--out-dir", default=None, help="Output directory (default: ./out or RAZER_OUT_DIR)")
     args = ap.parse_args()
     official_exe = resolve_stock_exe("DAV2WIRED_STOCK", OFFICIAL_FILENAME, args.official)
+    actual_sha = hashlib.sha256(official_exe.read_bytes()).hexdigest().lower()
+    assert actual_sha == EXPECTED_OFFICIAL_EXE_SHA256, f"Official EXE SHA-256 mismatch: {actual_sha}"
     out_dir = resolve_out_dir(HERE, args.out_dir)
     _dispatch.OFFICIAL_EXE = official_exe
 

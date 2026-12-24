@@ -23,13 +23,11 @@ from unicorn.arm_const import (
     UC_ARM_REG_R1,
     UC_ARM_REG_SP,
 )
-from sfx_utils import parse_dotnet_resources, resolve_stock_exe
+from sfx_utils import ZIP_LEN_OFFSET, ZIP_START_OFFSET, parse_dotnet_resources, resolve_stock_exe
 
 OFFICIAL_EXE = resolve_stock_exe("DAV2WIRED_STOCK", "DeathAdder V2_FirmwareUpdater_v1.04.01_r1.exe")
 HOOK_THUMB = HERE / "hook_0b86_dav2wired.thumb"
 
-ZIP_START_OFFSET = 0x1F441
-ZIP_LEN_OFFSET = 0x1F439
 BASE = 0x20000000
 SIZE = 0xF254
 
@@ -45,7 +43,7 @@ STOCK_SPI_WRITE = 0x2000DCB8
 INIT_START = 0x20002418
 INIT_END = 0x2000270C
 CAVE_ADDR = 0x200024F0
-POST_INIT_REPLAY = 0x200026B0
+POST_INIT_REPLAY = 0x200026C8
 PERSIST_RAM = 0x04006800
 
 
@@ -64,17 +62,10 @@ def encode_thumb_bl(src: int, dst: int) -> bytes:
     return struct.pack("<HH", hw1, hw2)
 
 
-def load_stock_image() -> bytes:
-    raw = OFFICIAL_EXE.read_bytes()
-    zlen, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
-    ent = parse_dotnet_resources(
-        zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + zlen])).read(
-            "DeviceUpdater.resources"
-        )
-    )
+def decode_ihex_devfw(entries: dict) -> bytes:
     items = sorted(
-        (int(k[9:]), ent[k]["val"])
-        for k in ent
+        (int(k[9:]), entries[k]["val"])
+        for k in entries
         if k.startswith("DevFWLine") and k[9:].isdigit()
     )
     mem, upper = {}, 0
@@ -94,6 +85,14 @@ def load_stock_image() -> bytes:
     for k, v in mem.items():
         buf[k - lo] = v
     return bytes(buf)
+
+
+def load_stock_image() -> bytes:
+    raw = OFFICIAL_EXE.read_bytes()
+    zlen, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
+    with zipfile.ZipFile(io.BytesIO(raw[ZIP_START_OFFSET : ZIP_START_OFFSET + zlen]), "r") as zf:
+        ent = parse_dotnet_resources(zf.read("DeviceUpdater.resources"))
+    return decode_ihex_devfw(ent)
 
 
 def extract_init_pairs(img: bytes) -> list[tuple[int, int]]:
@@ -315,7 +314,15 @@ def main() -> None:
         rsp = send(bad)
         assert rsp[0] == 5 and len(log_p) == 0 and verify_checksum(rsp)
     print("[PASS 10/10] Invalid args rejected with status=5 and zero SPI traffic")
-    print("DAV2_WIRED_UNICORN_10_OF_10_PASS")
+    # 11. 0B:86 op=0x1F auth fingerprint (modelId=0x41) + short-len rejection
+    assert b"qimosakuyu" not in HOOK_THUMB.read_bytes()
+    log_p.clear()
+    rsp = send(make_razer_pkt(0x0B, 0x86, bytes([0x1F]) + bytes(16)))
+    assert rsp[0] == 2 and rsp[8] == 0xAA and rsp[9:25] == b'SY\x01Aqimosakuyu\xf5F' and len(log_p) == 0 and verify_checksum(rsp)
+    rsp_s = send(make_razer_pkt(0x0B, 0x86, bytes([0x1F, 0, 0, 0])))
+    assert rsp_s[0] == 5 and len(log_p) == 0 and verify_checksum(rsp_s)
+    print("[PASS 11/11] 0B:86 op=0x1F auth fingerprint (modelId=0x41) + short-len rejection + zero plaintext")
+    print("DAV2_WIRED_UNICORN_11_OF_11_PASS")
 
 
 if __name__ == "__main__":
