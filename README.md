@@ -29,7 +29,7 @@
 
 - 官方基线固件：v1.04.01_r1
 - 解锁能力：通过 0B:86 钩子 + RAM 16 槽重放，配合 RazerConfig 的 DEV_SPI_PAW3399 隔离保护，开放 PAW3399 扫描帧率 2 档（07:42：0x2F/0x32）、Motion Sync（0D:48 bit0）与禁用休眠（00:40 bit7）。
-- 实机验证状态：physical_confirmation = false（已完成离线 Unicorn 10/10 仿真验收与输出 EXE 二次读回校验，待实机验证）。
+- 实机验证状态：physical_confirmation = false（已完成离线 Unicorn 11/11 仿真验收与输出 EXE 二次读回校验，待实机验证）。
 
 ## 离线复现与校验（3 步本地合成） / 3-Step Offline Build
 
@@ -37,7 +37,7 @@
 - **步骤 1（自备官方原版）**：前往[雷蛇官方支持页](https://mysupport.razer.com)搜索并下载 `DeathAdder V2` 有线版官方原版升级器 `v1.04.01_r1`。
 - **步骤 2（本地合成解锁包与回滚包）**：
 ```powershell
-python build_dav2wired_exe_offline.py --official ".\DeathAdderV2_0084_FirmwareUpdater_v1.04.01_r1.exe" --out-dir ".\out"
+python build_dav2wired_exe_offline.py --official ".\DeathAdder V2_FirmwareUpdater_v1.04.01_r1.exe" --out-dir ".\out"
 # （可选）运行离线 Unicorn 仿真测试（需先 pip install unicorn）：
 python test_dav2wired_dispatch.py
 ```

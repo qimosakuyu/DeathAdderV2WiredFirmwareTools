@@ -71,7 +71,12 @@ def patch_dotnet_resources_in_place(res_bytes: bytes, fw_new: bytes | None, new_
         cur_base = 0
         for _, ent in old_items:
             line = ent["val"]
-            rec = bytes.fromhex(line.strip()[1:])
+            s = line.strip()
+            if not s.startswith(":"):
+                raise ValueError(f"Invalid Intel HEX line: {s[:20]}")
+            rec = bytes.fromhex(s[1:])
+            if len(rec) < 5 or len(rec) != 5 + rec[0] or (sum(rec) & 0xFF) != 0:
+                raise ValueError(f"Invalid Intel HEX checksum/len: {s[:20]}")
             n, addr, kind, payload = rec[0], int.from_bytes(rec[1:3], "big"), rec[3], rec[4:-1]
             if kind == 2:
                 cur_base = int.from_bytes(payload, "big") << 4

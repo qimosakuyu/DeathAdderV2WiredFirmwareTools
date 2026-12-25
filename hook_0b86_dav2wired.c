@@ -61,9 +61,10 @@ void overlay(void) {
     uint32_t cnt = persist_cnt(ram);
     uint8_t bank = 0u, reg = 0u, val = (uint8_t)cnt;
     if (op == 3u) {
+        ram[2] = 0u;
+        __asm__ volatile("" ::: "memory");
         ram[0] = PERSIST_MAGIC1;
         ram[1] = PERSIST_MAGIC2;
-        ram[2] = 0u;
         val = 0u;
     } else if (op < 3u) {
         bank = pkt[9]; reg = pkt[10]; val = pkt[11];
@@ -84,6 +85,7 @@ void overlay(void) {
             spi_op(bank, reg, val, 0u);
             ram[3u + slot] = key | (uint32_t)val;
             if (slot == cnt) ram[2] = cnt + 1u;
+            __asm__ volatile("" ::: "memory");
             ram[0] = PERSIST_MAGIC1;
             ram[1] = PERSIST_MAGIC2;
         } else {
