@@ -70,7 +70,10 @@ def decode_ihex_devfw(entries: dict) -> bytes:
     )
     mem, upper = {}, 0
     for _, line in items:
-        b = bytes.fromhex(line.strip()[1:])
+        s = line.strip()
+        assert s.startswith(":"), f"Invalid Intel HEX prefix: {s[:20]}"
+        b = bytes.fromhex(s[1:])
+        assert len(b) >= 5 and len(b) == 5 + b[0] and (sum(b) & 0xFF) == 0, f"Invalid Intel HEX record: {s[:20]}"
         cnt, addr, rt = b[0], (b[1] << 8) | b[2], b[3]
         if rt == 0:
             for i in range(cnt):
