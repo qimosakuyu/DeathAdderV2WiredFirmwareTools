@@ -43,7 +43,7 @@ STOCK_SPI_WRITE = 0x2000DCB8
 INIT_START = 0x20002418
 INIT_END = 0x2000270C
 CAVE_ADDR = 0x200024F0
-POST_INIT_REPLAY = 0x200026CC
+POST_INIT_REPLAY = 0x200026D4
 PERSIST_RAM = 0x04006800
 
 
@@ -243,45 +243,45 @@ def main() -> None:
     mu, log_p, regs, stock_hits, call_p, send = run_sim(patched)
     call_p(INIT_START)
     assert log_s == log_p and len(log_p) == 94, f"INIT drift: {len(log_s)} vs {len(log_p)}"
-    print("[PASS 1/10] INIT parity: 94/94 identical SPI_WRITE pairs")
+    print("[PASS 1/11] INIT parity: 94/94 identical SPI_WRITE pairs")
 
     # 2. Non-0B:86 passthrough
     log_p.clear()
     rsp = send(make_razer_pkt(0x0B, 0x81, b"\x00\x00"))
     assert rsp[0] == 2 and rsp[8] == 0x77 and stock_hits[0] == 1 and verify_checksum(rsp)
-    print("[PASS 2/10] Stock 0B:81 passthrough intact")
+    print("[PASS 2/11] Stock 0B:81 passthrough intact")
 
     # 3. 0B:86 op=1 write 0x0D:0x48 = 0xDC (Motion Sync OFF)
     log_p.clear()
     rsp = send(make_razer_pkt(0x0B, 0x86, bytes([1, 0x0D, 0x48, 0xDC])))
     assert rsp[0] == 2 and list(rsp[8:12]) == [0xAA, 0x0D, 0x48, 0xDC] and verify_checksum(rsp)
-    assert log_p == [("W", 0x7F, 0x0D), ("W", 0x48, 0xDC), ("W", 0x7F, 0x00)]
-    print("[PASS 3/10] 0B:86 op=1 write 0x0D:0x48=0xDC + bank restore")
+    assert log_p == [("W", 0x7F, 0x0D), ("W", 0x48, 0xDC), ("R", 0x48, 0xDC), ("W", 0x7F, 0x00)]
+    print("[PASS 3/11] 0B:86 op=1 write 0x0D:0x48=0xDC + readback + bank restore")
 
     # 4. 0B:86 op=2 read 0x0D:0x48
     log_p.clear()
     rsp = send(make_razer_pkt(0x0B, 0x86, bytes([2, 0x0D, 0x48, 0x00])))
     assert rsp[0] == 2 and list(rsp[8:12]) == [0xAA, 0x0D, 0x48, 0xDC] and verify_checksum(rsp)
     assert log_p == [("W", 0x7F, 0x0D), ("R", 0x48, 0xDC), ("W", 0x7F, 0x00)]
-    print("[PASS 4/10] 0B:86 op=2 read 0x0D:0x48 -> 0xDC")
+    print("[PASS 4/11] 0B:86 op=2 read 0x0D:0x48 -> 0xDC")
 
     # 5. 0B:86 op=4 count == 1
     rsp = send(make_razer_pkt(0x0B, 0x86, bytes([4, 0, 0, 0])))
     assert rsp[0] == 2 and list(rsp[8:12]) == [0xAA, 0, 0, 1] and verify_checksum(rsp)
-    print("[PASS 5/10] 0B:86 op=4 persist count == 1")
+    print("[PASS 5/11] 0B:86 op=4 persist count == 1")
 
     # 6. 0B:86 op=1 write Bank 0 (0x00:0x40 = 0x12, no 0x7F bank switch)
     log_p.clear()
     rsp = send(make_razer_pkt(0x0B, 0x86, bytes([1, 0x00, 0x40, 0x12])))
     assert rsp[0] == 2 and list(rsp[8:12]) == [0xAA, 0x00, 0x40, 0x12]
-    assert log_p == [("W", 0x40, 0x12)]
-    print("[PASS 6/10] 0B:86 op=1 Bank 0 write skips 0x7F switch")
+    assert log_p == [("W", 0x40, 0x12), ("R", 0x40, 0x12)]
+    print("[PASS 6/11] 0B:86 op=1 Bank 0 write skips 0x7F switch")
 
     # 7. In-place slot update does not duplicate count
     rsp = send(make_razer_pkt(0x0B, 0x86, bytes([1, 0x0D, 0x48, 0xDC])))
     rsp_cnt = send(make_razer_pkt(0x0B, 0x86, bytes([4, 0, 0, 0])))
     assert rsp[0] == 2 and rsp_cnt[11] == 2
-    print("[PASS 7/10] In-place slot update keeps count == 2")
+    print("[PASS 7/11] In-place slot update keeps count == 2")
 
     # 8. INIT replay with 0x0D:0x48 bit-0 masked RMW (stock 0xDD -> 0xDC) + Bank 0 0x40=0x12
     regs[(0x0D, 0x48)] = 0xDD
@@ -296,7 +296,7 @@ def main() -> None:
         ("W", 0x7F, 0x00),
         ("W", 0x40, 0x12),
     ]
-    print("[PASS 8/10] Post-INIT replay preserves 0x0D:0x48 (bit-0 RMW) + 0x00:0x40")
+    print("[PASS 8/11] Post-INIT replay preserves 0x0D:0x48 (bit-0 RMW) + 0x00:0x40")
 
     # 9. 0B:86 op=3 clear -> count == 0 and no replay
     rsp = send(make_razer_pkt(0x0B, 0x86, bytes([3, 0, 0, 0])))
@@ -304,7 +304,7 @@ def main() -> None:
     log_p.clear()
     call_p(INIT_START)
     assert len(log_p) == 94
-    print("[PASS 9/10] 0B:86 op=3 clear resets persist table")
+    print("[PASS 9/11] 0B:86 op=3 clear resets persist table")
 
     # 10. Invalid arg guards (len!=4, op=5, bank=0x19, reg=0x7F)
     for bad in [
@@ -316,7 +316,7 @@ def main() -> None:
         log_p.clear()
         rsp = send(bad)
         assert rsp[0] == 5 and len(log_p) == 0 and verify_checksum(rsp)
-    print("[PASS 10/10] Invalid args rejected with status=5 and zero SPI traffic")
+    print("[PASS 10/11] Invalid args rejected with status=5 and zero SPI traffic")
     # 11. 0B:86 op=0x1F auth fingerprint (modelId=0x41) + short-len rejection
     assert b"qimosakuyu" not in HOOK_THUMB.read_bytes()
     log_p.clear()
