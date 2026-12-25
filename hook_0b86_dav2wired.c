@@ -82,10 +82,10 @@ void overlay(void) {
                 return;
             }
             spi_op(bank, reg, val, 0u);
-            ram[0] = PERSIST_MAGIC1;
-            ram[1] = PERSIST_MAGIC2;
             ram[3u + slot] = key | (uint32_t)val;
             if (slot == cnt) ram[2] = cnt + 1u;
+            ram[0] = PERSIST_MAGIC1;
+            ram[1] = PERSIST_MAGIC2;
         } else {
             val = spi_op(bank, reg, 0u, 1u);
         }
