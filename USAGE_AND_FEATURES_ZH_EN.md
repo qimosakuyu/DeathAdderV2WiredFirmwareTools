@@ -42,7 +42,7 @@
 1. 本仓库遵循零专有文件分发原则，**不在 Releases 分发预打包 EXE**。请先自备对应型号的雷蛇官方原版升级器，在本机运行 `build_dav2wired_exe_offline.py` 合成解锁包与官方回滚包，并核对 `release-checksums.json` / `SHA256SUMS_PACKAGES.txt` 中的 SHA-256。
 2. **关闭所有鼠标软件并直连主板**：刷写前请先完全退出 **Razer Synapse（雷云）**、**RazerConfig** 以及其他所有鼠标控制软件，避免占用 USB HID 通道；将鼠标直连电脑主板后置 USB 口（不要经过不稳定拓展坞）。
 3. **完成鼠标本体更新**：本型号为有线单设备（无无线接收器），点击更新等待进度条走完 **1% → 100%**，刷写过程中切勿拔线或断电。
-4. **刷完直接关闭即可**：进度条走完 **1% → 100%** 并自动重启后，**无论界面显示「更新完成」还是重新退回「需要更新。」，都直接关闭更新器即可继续使用**（本型号为最小化改动未修改固件本体内上报的版本号，因此刷完重启后更新器退回「需要更新。」、**RazerConfig** 仍显示原厂版本号均属正常现象）。
+4. **刷完直接关闭即可**：进度条走完 **1% → 100%** 并自动重启后，**无论界面显示「更新完成」还是重新退回「需要更新。」，都直接关闭更新器即可继续使用**（本型号解锁包已同步更新固件内部上报版本号，刷完重启后官方更新器直接识别新版本；全部校验仅完成离线仿真，未做真机实测）。
 5. **验证与使用**：打开配套轻量驱动 **RazerConfig**（https://github.com/qimosakuyu/RazerConfig），修改任意高级传感器项并点击「应用」，看到底部提示「已回读确认」即代表解锁固件已生效（切勿仅凭固件版本号判断是否刷成功）。
 6. **一键回滚官方原厂**：任何时候想恢复原厂固件，关闭所有鼠标软件后运行配套的 `Rollback` / `StockRollback` 官方回滚包，同样只刷鼠标端，进度走到 100% 重启后关闭更新器即可 100% 还原官方代码段。
 
@@ -50,7 +50,7 @@
 1. Following our zero-vendor-binary policy, **no pre-built EXE is distributed in Releases**. Obtain the official Razer stock updater independently, run `build_dav2wired_exe_offline.py` locally to build the unlock and rollback updaters, and verify SHA-256 checksums against `release-checksums.json` / `SHA256SUMS_PACKAGES.txt`.
 2. **Close all mouse software & connect directly**: Fully exit **Razer Synapse**, **RazerConfig**, and any other mouse utilities before flashing; plug the mouse directly into a motherboard rear USB port (avoid unstable USB hubs).
 3. **Update the mouse**: This is a wired single-device mouse (no wireless dongle). Click Update and wait for **1% → 100%** to finish; never unplug during flashing.
-4. **Close the updater once 100% finishes**: After progress runs **1% → 100%** and the mouse reboots, **close the updater regardless of whether it says "Update Complete" or loops back to "Update Required"** (For minimal-risk patching, this model intentionally leaves internal firmware version bytes untouched, so looping back to "Update Required" and showing the stock version in **RazerConfig** after reboot is normal.)
+4. **Close the updater once 100% finishes**: After progress runs **1% → 100%** and the mouse reboots, **close the updater regardless of whether it says "Update Complete" or loops back to "Update Required"** (The unlock build updates the reported internal firmware version bytes so the updater recognizes the patched version after reboot; offline simulation verified only, no physical hardware test.)
 5. **Verify & configure**: Open **RazerConfig** (https://github.com/qimosakuyu/RazerConfig), apply an advanced sensor setting, and confirm readback verification succeeds (do not rely on the displayed firmware version alone).
 6. **Stock Rollback**: To restore 100% unmodified official firmware at any time, close all mouse software, run the companion `Rollback` / `StockRollback` updater for the mouse only, and close the updater once 100% completes and the mouse reboots.
 

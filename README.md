@@ -49,7 +49,7 @@ Get-FileHash ".\out\*.exe" -Algorithm SHA256
 ## 产物校验和（SHA-256）
 
 - 解锁包：DeathAdderV2Wired_0084_Unlock_v1.99.00.exe
-  SHA-256: c6a8a5c9d2ba61771d63e2510802036122e120490d1453bc6688a483c327f6a3
+  SHA-256: 75c7c51dfa25841f4ac8d415b6c084564db2543cac0da5fa42060b32b6f3be9b
 - 回滚包：DeathAdderV2Wired_0084_Rollback_v1.04.01.exe
   SHA-256: 0355ab46157cafb62c217f8400415636496d4c7aa3708d6b0977e719b0b7efa0
 
