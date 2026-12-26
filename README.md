@@ -49,7 +49,7 @@ Get-FileHash ".\out\*.exe" -Algorithm SHA256
 ## 产物校验和（SHA-256）
 
 - 解锁包：DeathAdderV2Wired_0084_Unlock_v1.99.00.exe
-  SHA-256: 75c7c51dfa25841f4ac8d415b6c084564db2543cac0da5fa42060b32b6f3be9b
+  SHA-256: 0a5306d4e7bc8b5e56678122c249b0c29f4ad145f5768a0de858cacab6e25d8f
 - 回滚包：DeathAdderV2Wired_0084_Rollback_v1.04.01.exe
   SHA-256: 0355ab46157cafb62c217f8400415636496d4c7aa3708d6b0977e719b0b7efa0
 
@@ -62,6 +62,9 @@ Get-FileHash ".\out\*.exe" -Algorithm SHA256
 1. **怎么确认刷成功了？** 打开配套驱动（[RazerConfig](https://github.com/qimosakuyu/RazerConfig)；毒蝰 V4 Pro 用 [ViperV4ProConfig](https://github.com/qimosakuyu/ViperV4ProConfig)）点击**刷新**，原本灰色的「高级传感器」底层选项亮起并可正常读回，即表示固件钩子已生效。
 2. **刷完还能开雷云（Razer Synapse）吗？** 刷机过程与用开源驱动调参时**必须完全退出雷云**，避免雷云后台抢占 HID 接口或把刚写好的寄存器覆盖回原厂值。
 3. **风险底线**：离线仿真与字节校验通过**不等于真机实测通过**，请务必同时生成并保留官方回滚包，切勿拿唯一主力鼠标盲刷未经真机验证的实验固件。
+
+
+> **PAW3399 硬件边界说明 / SPI_BUSY Boundary**：当前 PAW3399 固件尚未隔离确认独立的 `SPI_BUSY` 标志地址；请严格离线校验后自担风险，切勿在高频轮询剧烈操作期间并发写入寄存器。
 
 <!-- LEGAL-NOTICE:START -->
 ## 安全红线与免责声明 / Safety Redline & Disclaimer
