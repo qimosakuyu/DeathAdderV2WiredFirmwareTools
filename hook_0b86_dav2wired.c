@@ -25,6 +25,7 @@ extern void stock_spi_write(uint32_t reg, uint32_t val);
 static uint32_t persist_ctl(volatile uint32_t *ram, uint32_t set_cnt);
 static uint32_t spi_op(uint32_t bank, uint32_t reg, uint32_t val, uint32_t mode);
 
+__attribute__((section(".text.overlay")))
 void overlay(void) {
     volatile uint8_t *pkt = PKT_BUF;
     if (*(volatile uint16_t *)(pkt + 6) != 0x860Bu) {
@@ -52,7 +53,7 @@ void overlay(void) {
         if (op == 3u) { cnt = 0u; out = 0u; goto do_stamp; }
     } else {
         uint8_t bank = pkt[9], reg = pkt[10], val = pkt[11];
-        if (bank > 0x18u || reg >= 0x7Fu) goto err5;
+        if (bank > 0x18u || reg >= 0x7Fu || (op != 1u && val)) goto err5;
         uint32_t key = ((uint32_t)bank << 16) | ((uint32_t)reg << 8);
         uint32_t slot = cnt;
         if (op == 1u) {
