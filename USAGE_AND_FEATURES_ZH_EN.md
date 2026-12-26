@@ -52,8 +52,10 @@
 3. **Update the mouse**: This is a wired single-device mouse (no wireless dongle). Click Update and wait for **1% → 100%** to finish; never unplug during flashing.
 4. **Close the updater once 100% finishes**: After progress runs **1% → 100%** and the mouse reboots, **close the updater regardless of whether it says "Update Complete" or loops back to "Update Required"** (The unlock build updates the reported internal firmware version bytes so the updater recognizes the patched version after reboot; offline simulation verified only, no physical hardware test.)
 5. **Verify & configure**: Open **RazerConfig** (https://github.com/qimosakuyu/RazerConfig), apply an advanced sensor setting, and confirm readback verification succeeds (do not rely on the displayed firmware version alone).
-6. **Stock Rollback**: To restore 100% unmodified official firmware at any time, close all mouse software, run the companion `Rollback` / `StockRollback` updater for the mouse only, and close the updater once 100% completes and the mouse reboots.
+6. **Stock Rollback**: To write offline-verified stock firmware sections (real-hardware downgrade/rollback unverified) at any time, close all mouse software, run the companion `Rollback` / `StockRollback` updater for the mouse only, and close the updater once 100% completes and the mouse reboots.
 
 > **验证说明 / Verification Notice**: 所有构建、反汇编/模拟测试及校验均在离线环境完成；未标注实机验证的版本默认 `physical_confirmation: false`，刷机前请务必保留对应官方回滚包。 / All builds, emulation tests, and checksum audits are performed offline; unless explicitly stated otherwise, `physical_confirmation: false`—always keep the stock rollback package on hand.
 
 > **RazerConfig v1.0.7 能力同步（DeathAdder V2 Wired (0084) · DEV_SPI_PAW3399）**：已解锁 移动同步 (0D:48 bit 0) + 防休眠 (00:40 bit 7) + PAW3399 原生帧率档 (07:42: 0x2F 高速 vs 0x32 标准)。注意：当前仅在 INIT 尾部挂钩重放，运行期切档或休眠唤醒后原厂逻辑可能覆写 00:40/07:42，建议搭配 RazerConfig v1.0.7 按需重刷。（全部结论基于离线反汇编与仿真，未做真机实测。）
+
+> **PAW3399 硬件边界补充 / PAW3399 Hardware Boundary**: 当前 PAW3399 固件尚未隔离独立 `SPI_BUSY` 并发标志地址（且仅在 INIT 尾部挂钩重放，运行期切档或休眠唤醒后原厂逻辑可能覆写 00:40/07:42）；请勿在鼠标高负载移动期间频繁连发 `0B:86` 写操作，实机刷写与降级恢复均未验证（`physical_flash_verified: false`）。

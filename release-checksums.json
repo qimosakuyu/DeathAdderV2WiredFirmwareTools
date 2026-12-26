@@ -12,5 +12,11 @@
       "bytes": 22316007,
       "sha256": "0355ab46157cafb62c217f8400415636496d4c7aa3708d6b0977e719b0b7efa0"
     }
-  }
+  },
+  "stock_input": {
+    "filename": "DeathAdder V2_FirmwareUpdater_v1.04.01_r1.exe",
+    "sha256": "75243987c6b31ebd9b97d24899271e4e1e2cfdc0730d3f2e176f978a2b9af595",
+    "distributed": false
+  },
+  "physical_flash_verified": false
 }
