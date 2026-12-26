@@ -18,8 +18,8 @@
       "role": "unlock",
       "name": "DeathAdderV2Wired_0084_Unlock_v1.99.00.exe",
       "version": "v1.99.00",
-      "bytes": 22316263,
-      "sha256": "75c7c51dfa25841f4ac8d415b6c084564db2543cac0da5fa42060b32b6f3be9b",
+      "bytes": 22316274,
+      "sha256": "0a5306d4e7bc8b5e56678122c249b0c29f4ad145f5768a0de858cacab6e25d8f",
       "physical_flash_verified": false,
       "notes": "Local unlocked candidate package for PAW3399 Cortex-M0 wired (536B combined hook_0b86_dav2wired + post-INIT replay; not distributed in this repository)."
     },
