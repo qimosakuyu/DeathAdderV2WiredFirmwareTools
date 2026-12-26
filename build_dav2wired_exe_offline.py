@@ -99,8 +99,10 @@ def patch_dotnet_resources_in_place(res_bytes: bytes, fw_new: bytes | None, new_
 
 
 def build_sfx(official_exe: Path, output_exe: Path, fw_target: bytes | None, gate_ver: str) -> dict:
-    assert official_exe.is_file(), f"Missing {official_exe}"
-    assert official_exe.resolve() != output_exe.resolve(), "Refusing to overwrite official EXE"
+    if not (official_exe.is_file()):
+        raise RuntimeError(f"Missing {official_exe}")
+    if not (official_exe.resolve() != output_exe.resolve()):
+        raise RuntimeError("Refusing to overwrite official EXE")
 
     raw = official_exe.read_bytes()
     orig_zip_len, = struct.unpack_from("<Q", raw, ZIP_LEN_OFFSET)
@@ -174,7 +176,8 @@ def main() -> None:
     args = ap.parse_args()
     official_exe = resolve_stock_exe("DAV2WIRED_STOCK", OFFICIAL_FILENAME, args.official)
     actual_sha = hashlib.sha256(official_exe.read_bytes()).hexdigest().lower()
-    assert actual_sha == EXPECTED_OFFICIAL_EXE_SHA256, f"Official EXE SHA-256 mismatch: {actual_sha}"
+    if not (actual_sha == EXPECTED_OFFICIAL_EXE_SHA256):
+        raise RuntimeError(f"Official EXE SHA-256 mismatch: {actual_sha}")
     out_dir = resolve_out_dir(HERE, args.out_dir)
     _dispatch.OFFICIAL_EXE = official_exe
 
