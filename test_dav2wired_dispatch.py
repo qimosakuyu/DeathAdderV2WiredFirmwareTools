@@ -186,6 +186,7 @@ def run_sim(img: bytes):
     spi_log: list[tuple[str, int, int]] = []
     cur_bank = [0]
     sensor_regs: dict[tuple[int, int], int] = {(0x0D, 0x48): 0xDD}
+    readback_override: dict[tuple[int, int], int] = {}
     stock_0b_hits = [0]
 
     def hook_code(uc, addr, size, _ud):
@@ -200,7 +201,7 @@ def run_sim(img: bytes):
             uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR) | 1)
         elif addr == STOCK_SPI_READ:
             reg = uc.reg_read(UC_ARM_REG_R0) & 0x7F
-            val = sensor_regs.get((cur_bank[0], reg), 0x5A)
+            val = readback_override.get((cur_bank[0], reg), sensor_regs.get((cur_bank[0], reg), 0x5A))
             spi_log.append(("R", reg, val))
             uc.reg_write(UC_ARM_REG_R0, val)
             uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR) | 1)
@@ -224,7 +225,7 @@ def run_sim(img: bytes):
         assert mu.mem_read(REQ_FLAG, 1) == b"\x00", "REQ_FLAG not cleared"
         return bytes(mu.mem_read(PKT_BUF, 90))
 
-    return mu, spi_log, sensor_regs, stock_0b_hits, call, send_pkt
+    return mu, spi_log, sensor_regs, readback_override, stock_0b_hits, call, send_pkt
 
 
 def main() -> None:
@@ -238,9 +239,9 @@ def main() -> None:
     patched = build_patched_image(stock)
 
     # 1. Stock INIT vs Patched INIT (clean RAM) identical 94 SPI writes
-    _, log_s, _, _, call_s, _ = run_sim(stock)
+    _, log_s, _, _, _, call_s, _ = run_sim(stock)
     call_s(INIT_START)
-    mu, log_p, regs, stock_hits, call_p, send = run_sim(patched)
+    mu, log_p, regs, readback_override, stock_hits, call_p, send = run_sim(patched)
     call_p(INIT_START)
     assert log_s == log_p and len(log_p) == 94, f"INIT drift: {len(log_s)} vs {len(log_p)}"
     print("[PASS 1/11] INIT parity: 94/94 identical SPI_WRITE pairs")
@@ -325,7 +326,25 @@ def main() -> None:
     rsp_s = send(make_razer_pkt(0x0B, 0x86, bytes([0x1F, 0, 0, 0])))
     assert rsp_s[0] == 5 and len(log_p) == 0 and verify_checksum(rsp_s)
     print("[PASS 11/11] 0B:86 op=0x1F auth fingerprint (modelId=0x41) + short-len rejection + zero plaintext")
+    # 12. 0xDD readback mismatch fails closed, restores Bank 0, leaves persist RAM untouched
+    persist_before = bytes(mu.mem_read(PERSIST_RAM, 4 * (3 + 16)))
+    readback_override[(0x0D, 0x48)] = 0xCC
+    log_p.clear()
+    rsp_dd = send(make_razer_pkt(0x0B, 0x86, bytes([1, 0x0D, 0x48, 0x55])))
+    readback_override.clear()
+    assert rsp_dd[0] == 3 and rsp_dd[8] == 0xDD and verify_checksum(rsp_dd)
+    assert log_p == [("W", 0x7F, 0x0D), ("W", 0x48, 0x55), ("R", 0x48, 0xCC), ("W", 0x7F, 0x00)]
+    assert bytes(mu.mem_read(PERSIST_RAM, 4 * (3 + 16))) == persist_before
+    print("[PASS 12/13] 0xDD readback mismatch fails closed + Bank 0/persist intact")
+    # 13. Bad XOR packet rejected by stock dispatch with zero SPI traffic
+    bad_xor = bytearray(make_razer_pkt(0x0B, 0x86, bytes([1, 0x0D, 0x48, 0x55])))
+    bad_xor[88] ^= 0xFF
+    log_p.clear()
+    rsp_xor = send(bytes(bad_xor))
+    assert rsp_xor[0] == 3 and len(log_p) == 0
+    print("[PASS 13/13] Bad XOR packet rejected (status=3, 0 SPI TX)")
     print("DAV2_WIRED_UNICORN_11_OF_11_PASS")
+    print("DAV2_WIRED_UNICORN_13_OF_13_PASS")
 
 
 if __name__ == "__main__":
