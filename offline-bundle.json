@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "model": "DeathAdderV2Wired",
+  "snapshot": "2026-12-30",
+  "physical_flash_verified": false,
+  "distributed_binaries": false,
+  "files": [
+    {
+      "name": "DeathAdderV2Wired_0084_Rollback_v1.04.01.exe",
+      "bytes": 22316007,
+      "sha256": "0355ab46157cafb62c217f8400415636496d4c7aa3708d6b0977e719b0b7efa0",
+      "evidence": "reference-match"
+    },
+    {
+      "name": "DeathAdderV2Wired_0084_Unlock_v1.99.00.exe",
+      "bytes": 22316274,
+      "sha256": "0a5306d4e7bc8b5e56678122c249b0c29f4ad145f5768a0de858cacab6e25d8f",
+      "evidence": "reference-match"
+    }
+  ]
+}
