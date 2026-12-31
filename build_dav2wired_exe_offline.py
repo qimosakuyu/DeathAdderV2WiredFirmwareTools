@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import tempfile
 import io
 import json
 import os
@@ -14,7 +15,7 @@ import struct
 import sys
 import zipfile
 from pathlib import Path
-from output_guard import ensure_new_output, create_owned_temp, cleanup_owned_temp
+from output_guard import ensure_new_output, create_owned_temp, cleanup_owned_temp, publish_verified_outputs
 
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
@@ -172,6 +173,26 @@ def build_sfx(official_exe: Path, output_exe: Path, fw_target: bytes | None, gat
         cleanup_owned_temp(tmp_out, tmp_identity)
 
 
+
+def publish_output_pair(staged_paths: list[Path], final_paths: list[Path], marker_path: Path) -> None:
+    records = []
+    expected = {}
+    for path in staged_paths:
+        raw = path.read_bytes()
+        record = {"name": path.name, "size_bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+        records.append(record)
+        expected[path.name] = (len(raw), record["sha256"])
+    marker_bytes = (json.dumps({"status": "VERIFIED_COMPLETE", "artifacts": records},
+                               ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+
+    def verify(path: Path) -> None:
+        raw = path.read_bytes()
+        size, digest = expected[path.name]
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
+            raise RuntimeError("Output-set readback mismatch: " + str(path))
+
+    publish_verified_outputs(staged_paths, final_paths, marker_path, marker_bytes, verify)
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Offline builder for DeathAdder V2 Wired Unlock & Rollback EXEs")
     ap.add_argument("--official", default=None, help="Path to stock DeathAdder V2 Wired updater EXE")
@@ -191,8 +212,13 @@ def main() -> None:
     patched = bytes(mut)
     unlock_out = out_dir / "DeathAdderV2Wired_0084_Unlock_v1.99.00.exe"
     rollback_out = out_dir / "DeathAdderV2Wired_0084_Rollback_v1.04.01.exe"
-    r_unlock = build_sfx(official_exe, unlock_out, patched, UPGRADE_GATE_VER)
-    r_rollback = build_sfx(official_exe, rollback_out, None, ROLLBACK_GATE_VER)
+    with tempfile.TemporaryDirectory(prefix=".r3-dav2wired-", dir=out_dir) as stage_dir:
+        stage = Path(stage_dir)
+        staged_unlock, staged_rollback = stage / unlock_out.name, stage / rollback_out.name
+        r_unlock = build_sfx(official_exe, staged_unlock, patched, UPGRADE_GATE_VER)
+        r_rollback = build_sfx(official_exe, staged_rollback, None, ROLLBACK_GATE_VER)
+        publish_output_pair([staged_unlock, staged_rollback], [unlock_out, rollback_out],
+                             out_dir / f"{unlock_out.stem}-build-complete.json")
     print(json.dumps({"unlock": r_unlock, "rollback": r_rollback}, indent=2, ensure_ascii=False))
     print("DAV2WIRED_EXES_VERIFIED_OK")
 
