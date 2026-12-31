@@ -29,10 +29,10 @@
 
 - **0B:86 SPI 候选路径与设备白名单**：源码包含 PAW3399 PID 分支和 RAM 槽位重放逻辑；实体设备识别、寄存器访问及功能生效尚未真机验证，不构成安全或兼容性保证。
 - **PAW3399 传感器扫描帧率 2 档 / Sensor FPS Presets（`07:42`）**: 支持在 **高速有线档（0x2F）** 与 **标准无线/节能档（0x32）** 间实时切换对比。
-- **硬件移动同步 / Motion Sync（`0D:48` bit0）**: 对齐 1000Hz 轮询节拍让跟枪更平滑均匀；由于本机最高 1000Hz，开启理论平均增加约 0.5ms 延迟（最坏约 1.0ms），按手感喜好自由开关。
-- **禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7）**: 阻止传感器静止降频休眠，架枪秒拉零唤醒延迟（有线供电无续航焦虑，FPS 玩家推荐常开）。
+- **硬件移动同步 / Motion Sync（`0D:48` bit0）**：源码包含采样同步设置候选；设备端是否接受、轨迹抖动变化及端到端延迟均未完成真机测量。
+- **禁用传感器休眠 / Disable Sensor Rest Mode（`00:40` bit7）**：源码包含 Run/Rest 控制请求；设备端休眠状态与唤醒延迟均未实测，不作“零唤醒延迟”或使用推荐。
 
-详细寄存器实值、大白话手感说明、断电边界及中英刷写/回滚步骤，请直接查看 [USAGE_AND_FEATURES_ZH_EN.md](./USAGE_AND_FEATURES_ZH_EN.md)。
+详细寄存器候选、离线证据边界与未验证事项，请直接查看 [USAGE_AND_FEATURES_ZH_EN.md](./USAGE_AND_FEATURES_ZH_EN.md)。
 
 ## 技术摘要与验证状态 / Technical Summary & Verification
 
