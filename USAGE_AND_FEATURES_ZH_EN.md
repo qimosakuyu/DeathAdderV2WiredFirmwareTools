@@ -19,17 +19,17 @@
 
 
 ### 2.1 本仓库实际固件能力与 PAW3399 安全隔离（炼狱蝰蛇 V2 有线版 · 0084 · PAW3399 · v1.04.01_r1 基线）
-- **实际能力**: 通过 `0B:86` 实时 SPI 读写（op=1/2/3/4）+ RAM 16 槽模式切换自动重放，配合 RazerConfig 的 `DEV_SPI_PAW3399` 安全白名单，精确开放 PAW3399（Focus+ 20K）原生支持的 **3 项底层传感器高级功能**：**传感器扫描帧率 2 档**（`07:42`）、**硬件移动同步 Motion Sync**（`0D:48` bit0）、**禁用传感器休眠**（`00:40` bit7）。
+- **源码候选能力**：离线源码包含 `0B:86` SPI 命令路径、RAM 槽位重放结构及 PAW3399 三类寄存器设置候选；设备是否接受、模式切换是否重放及功能是否生效均未完成真机验证。
 - **为什么需要安全隔离**: PAW3399 与新款 PAW3950 的寄存器地址表不兼容。RazerConfig 通过 `DEV_SPI_PAW3399` 在 UI 层和传输层双重锁定，**主动屏蔽** PAW3950 专属的直线修正（`00:56`）、落地响应（`0C:4D`）、静止死区（`06:6B`）、高 DPI 4 档平滑（`0D:4F`）与动态降频（`05:44`），杜绝误写导致传感器异常或死机。
-- **大白话解释（断电边界）**: 你在 RazerConfig 里调好的这 3 项设置存在鼠标内存（RAM，最多 16 槽）里，切换 DPI 或回报率不掉配置；彻底拔掉 USB 线重插后恢复原厂默认，打开 RazerConfig 点一下配置档即可恢复。
-- **English**: Adds a `0B:86` live SPI bridge + 16-slot RAM replay table with strict `DEV_SPI_PAW3399` isolation in RazerConfig. Exposes exactly 3 verified PAW3399 features (2-level Sensor FPS, Motion Sync, Disable Rest) while blocking incompatible PAW3950 registers.
+- **源码候选（RAM 重放）**：源码包含 RAM 槽位及模式切换后的重放路径；切换 DPI/回报率后是否保持、设备是否执行重放及断电后的状态均未完成真机验证。
+- **English**: Source contains a candidate `0B:86` path, RAM replay structure, and PAW3399 register mappings. Hardware acceptance, replay behavior, and feature effects are **NOT VERIFIED**.
 
 ### 2.2 PAW3399 传感器扫描帧率 2 档 / PAW3399 Sensor FPS Presets（`07:42`，共 2 档）
 - **全部可选档位**:
-  1. **PAW3399 高速有线档（`0x2F`）**：拉高 PAW3399 内部扫描帧率至原厂高速/8K 机型同款配置，微调和高速甩枪响应更紧致。
-  2. **PAW3399 标准无线档（`0x32`）**：原厂无线/节能默认扫描帧率，功耗更低。
-- **大白话体感**: 炼狱蝰蛇 V2 有线版原本就跑高速档（0x2F），现在你也可以在驱动里手动切换 0x2F 高速档与 0x32 标准节能档做对比验证。
-- **English**: Switches PAW3399 native frame-rate register `07:42` between **High-Speed (`0x2F`)** and **Standard (`0x32`)** verified directly from stock PAW3399 firmware tables.
+  1. **PAW3399 高速模式值候选（`0x2F`）**：源码映射该寄存器值；设备是否接受、实际采样率与跟踪表现均未实测。
+  2. **PAW3399 标准模式值候选（`0x32`）**：源码将其映射为标准档候选；设备运行模式与功耗变化均未验证。
+- **大白话体感**: 该功能旨在切换 `0x2F/0x32` 两个源码候选值；实体设备是否接受、是否改变采样率/轨迹及功耗均未完成真机验证。
+- **English**: Source maps candidate values for PAW3399 register `07:42` (`0x2F` / `0x32`). Hardware acceptance, actual capture rate, and power impact are **NOT VERIFIED**.
 
 ### 2.3 硬件移动同步 / Motion Sync（`0D:48` bit0，开 / 关）
 - **开了有什么用（ON）**: 源码包含采样同步设置候选；设备端是否执行、采样抖动和轨迹变化均未测量。
